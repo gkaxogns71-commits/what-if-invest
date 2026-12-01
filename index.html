@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>그때 투자했다면, 지금 얼마일까 — If You Had Invested</title>
+  <meta name="description" content="2011년부터의 실제 시세로 저축·적금·글로벌 대기업 주식·가상자산의 수익률을 실시간 그래프로 확인해 보세요." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="그때 투자했다면, 지금 얼마일까? (If You Had Invested)" />
+  <meta property="og:description" content="담배값·커피값·1억 거치식 — 삼성전자·엔비디아·애플·비트코인 29종 실제 시세 시뮬레이터" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="If You Had Invested — Real Market Simulator (2011–2026)" />
+  <meta name="twitter:description" content="See what your monthly coffee money or lump sum would be worth today across 29 global stocks & crypto." />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-title">
+        <h1 id="titleText">그때부터 모았더라면?</h1>
+        <p id="subtitleText">매달 모은 돈이 내 통장에서 어떻게 불어났는지 천천히 지켜보세요</p>
+      </div>
+      <div class="lang-toggle" id="langToggle">
+        <button class="lang-btn active" data-lang="ko">한국어 ₩</button>
+        <button class="lang-btn" data-lang="en">EN $</button>
+      </div>
+    </header>
+
+    <!-- 4개 심플 메뉴 -->
+    <nav class="tabs" id="categoryTabs">
+      <button class="tab-btn" data-tab="saving" id="tabSaving">저축</button>
+      <button class="tab-btn" data-tab="deposit" id="tabDeposit">적금</button>
+      <button class="tab-btn active" data-tab="stock" id="tabStock">주식</button>
+      <button class="tab-btn" data-tab="crypto" id="tabCrypto">비트코인</button>
+    </nav>
+
+    <!-- 입력 카드 -->
+    <section class="card">
+      <!-- 주식 선택 (인기 6개 + 전체 27개 대기업 검색/드롭다운) -->
+      <div class="sub-option" id="stockOption">
+        <span class="label-sm" id="stockLabel">대표 기업 선택 (글로벌 · 미국 · 한국 27종)</span>
+        <div class="pill-row" id="stockQuickPills"></div>
+        <div class="stock-picker-row">
+          <div class="search-box">
+            <input id="stockSearchInput" type="text" placeholder="기업 검색 (예: 스타벅스, NVDA, 아마존)" />
+          </div>
+          <div class="search-box">
+            <select id="stockFullSelect"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 코인 선택 (비트코인 / 이더리움) -->
+      <div class="sub-option hidden" id="cryptoOption">
+        <span class="label-sm" id="cryptoLabel">가상자산 선택</span>
+        <div class="pill-row" id="cryptoPills">
+          <button class="pill active" data-crypto="BTC" id="cryptoBtcBtn">비트코인 (BTC)</button>
+          <button class="pill" data-crypto="ETH" id="cryptoEthBtn">이더리움 (ETH)</button>
+        </div>
+      </div>
+
+      <!-- 적금 금리 -->
+      <div class="sub-option hidden" id="depositOption">
+        <span class="label-sm" id="depositLabel">연 이자율 (%)</span>
+        <div class="pill-row" style="align-items: center;">
+          <div class="input-box" style="width: 130px;">
+            <input id="rateInput" type="number" min="0" max="20" step="0.5" value="3.0" />
+            <span class="unit">%</span>
+          </div>
+          <button class="pill" data-rate="2.5">2.5%</button>
+          <button class="pill active" data-rate="3.0">3.0%</button>
+          <button class="pill" data-rate="4.0">4.0%</button>
+          <button class="pill" data-rate="5.0">5.0%</button>
+        </div>
+      </div>
+
+      <!-- 투자 방식 토글 (매달 적립식 vs 한 번 넣고 까먹기) -->
+      <div class="mode-toggle" id="modeToggle">
+        <button class="mode-btn active" data-mode="dca" id="modeDcaBtn">매달 적립식</button>
+        <button class="mode-btn" data-mode="lump" id="modeLumpBtn">한 번 넣고 까먹기</button>
+      </div>
+
+      <!-- 금액 & 시작 시점 -->
+      <div class="input-row">
+        <div>
+          <span class="label-sm" id="amountLabel">매월 투자 금액</span>
+          <div class="input-box">
+            <input id="monthlyInput" type="text" inputmode="numeric" value="300,000" autocomplete="off" />
+            <span class="unit" id="amountUnit">원 / 월</span>
+          </div>
+          <div id="amountHelper" style="font-size:12px; color:#3182f6; font-weight:700; margin-top:4px; padding-left:2px;"></div>
+        </div>
+        <div>
+          <span class="label-sm" id="startLabel">언제부터?</span>
+          <div class="input-box">
+            <select id="startMonthSelect"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-amounts" id="quickAmounts"></div>
+
+      <div class="action-row">
+        <button class="start-btn" id="startReplayBtn">▶ 처음부터 내 통장 잔고 보기</button>
+      </div>
+    </section>
+
+    <!-- 실시간 통장 잔고 + 기대치 마일스톤 + 그래프 카드 -->
+    <section class="card">
+      <div id="noticeBar" class="notice-bar"></div>
+
+      <div class="bank-card">
+        <div class="bank-top">
+          <div class="live-date-wrap">
+            <span class="date-badge" id="dateBadge">
+              <span class="pulse"></span>
+              <span id="liveDateText">2016년 01월</span>
+            </span>
+            <span class="asset-label" id="liveAssetName">엔비디아</span>
+            <span class="momentum-badge" id="momentumBadge"></span>
+          </div>
+          <span class="bank-caption" id="bankCaption">만약 이랬다면 지금 내 통장 잔고</span>
+        </div>
+
+        <div class="live-value-row">
+          <span class="live-amount" id="liveAmount">0원</span>
+          <span class="live-rate flat" id="liveRate">0.0%</span>
+        </div>
+        <div class="live-sub" id="liveSub">내가 넣은 원금 0원 · 불어난 돈 0원</div>
+
+        <!-- 실시간 기대치 마일스톤 바 -->
+        <div class="milestone-box">
+          <div class="milestone-top">
+            <span class="expect-pill" id="liveExpectPill">🍲 국밥 30그릇</span>
+            <span class="next-goal-text" id="nextGoalText">다음 목표까지 0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="milestoneFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <canvas id="mainChart"></canvas>
+      </div>
+
+      <div class="player-bar">
+        <div class="scrubber-row">
+          <span id="rangeStartLabel">2016-01</span>
+          <input id="timeScrubber" type="range" min="0" max="100" value="0" />
+          <span id="rangeEndLabel">2026-11</span>
+        </div>
+
+        <div class="controls-bottom">
+          <div class="btn-group">
+            <button class="ctrl-btn" id="playPauseBtn">⏸ 일시정지</button>
+            <button class="ctrl-btn" id="restartBtn">↺ 다시</button>
+          </div>
+          <div class="btn-group" id="speedGroup">
+            <button class="ctrl-btn" data-speed="slow" id="spdSlow">0.5x 느리게</button>
+            <button class="ctrl-btn active" data-speed="normal" id="spdNormal">1x 보통</button>
+            <button class="ctrl-btn" data-speed="fast" id="spdFast">2x 빠르게</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="final-banner">
+        <div class="final-text" id="finalSummaryText">계산 중...</div>
+        <button class="share-btn" id="copyShareBtn">결과 복사</button>
+      </div>
+    </section>
+
+    <footer class="disclaimer" id="disclaimerText"></footer>
+  </div>
+
+  <div class="toast" id="toast">복사되었습니다!</div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
